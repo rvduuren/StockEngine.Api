@@ -5,7 +5,7 @@ namespace StockEngine.Api.Tests.Integration;
 public sealed class WmsSchemaIntegrationTests(StockEngineApiFactory factory) : IClassFixture<StockEngineApiFactory>
 {
     [Fact]
-    public async Task Development_host_startup_creates_WMS_tables()
+    public async Task Test_host_leaves_WMS_schema_applied_after_startup()
     {
         _ = factory.CreateClient();
 
@@ -20,7 +20,7 @@ public sealed class WmsSchemaIntegrationTests(StockEngineApiFactory factory) : I
             LIMIT 1
             """,
             connection);
-        Assert.NotNull(await inventory.ExecuteScalarAsync());
+        Assert.Equal(1, Convert.ToInt32(await inventory.ExecuteScalarAsync()));
 
         await using var migrations = new MySqlCommand(
             """
@@ -28,7 +28,7 @@ public sealed class WmsSchemaIntegrationTests(StockEngineApiFactory factory) : I
             FROM schema_migrations
             """,
             connection);
-        var applied = (long)(await migrations.ExecuteScalarAsync() ?? 0L);
-        Assert.True(applied > 0);
+        var applied = Convert.ToInt64(await migrations.ExecuteScalarAsync());
+        Assert.True(applied > 0, "Expected at least one WMS migration in schema_migrations.");
     }
 }
