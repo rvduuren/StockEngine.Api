@@ -10,6 +10,8 @@ public sealed class StockEngineApiFactory : WebApplicationFactory<Program>, IAsy
     private readonly MariaDbContainer _mariaDb = new MariaDbBuilder("mariadb:11.4")
         .Build();
 
+    public string ConnectionString => _mariaDb.GetConnectionString();
+
     public async Task InitializeAsync()
     {
         await _mariaDb.StartAsync();
