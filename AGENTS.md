@@ -2,7 +2,7 @@
 
 ### Repo phase
 
-Current milestone is the **auth API**: start with [`README.md`](./README.md), [`GLOSSARY.md`](./GLOSSARY.md), and [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md). Warehouse/inventory rules and Dapper inventory work apply only when those modules exist in this repo.
+Current milestone is the **auth API** with **Warehouse.StockEngine** host wiring (shared MariaDB): start with [`README.md`](./README.md), [`GLOSSARY-MAP.md`](./GLOSSARY.md) (auth in [`GLOSSARY.md`](./GLOSSARY.md)), [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md), and [`docs/adr/0003-shared-mariadb-wms-nuget.md`](./docs/adr/0003-shared-mariadb-wms-nuget.md). Warehouse HTTP routes and in-repo Dapper inventory work apply only when those modules exist here; WMS schema and engine types ship via NuGet.
 
 ### Ticket truth
 
@@ -18,4 +18,4 @@ Five canonical triage roles; label strings match role names on GitHub. See `docs
 
 ### Domain docs
 
-Single-context layout: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+[`GLOSSARY-MAP.md`](./GLOSSARY-MAP.md) at the repo root (auth `GLOSSARY.md` here; warehouse glossary in **Warehouse.StockEngine**). System ADRs in `docs/adr/`. See `docs/agents/domain.md`.

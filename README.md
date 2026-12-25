@@ -29,9 +29,18 @@ Always upgrade **Core** and **MariaDb** to the same package version.
 ```bash
 docker compose up -d
 dotnet tool restore
-dotnet ef database update --project src/StockEngine.Api
 dotnet run --project src/StockEngine.Api
 ```
+
+In **Development**, the host applies **both** schema migrators on startup: Identity (**EF Core**) and WMS (**`IDatabaseMigrator`** from **Warehouse.StockEngine.MariaDb**). You do not need a separate WMS migrate step for day-to-day work.
+
+Optional: apply Identity schema manually before the first run:
+
+```bash
+dotnet ef database update --project src/StockEngine.Api
+```
+
+That command updates **Identity only** (`__EFMigrationsHistory`). It does **not** apply WMS SQL migrations (`schema_migrations`). After it, still run the API once in Development (or enable startup migrations below) so WMS schema is applied.
 
 Swagger UI: [http://localhost:5088/swagger](http://localhost:5088/swagger) (Development only).
 
@@ -84,9 +93,25 @@ When an Admin changes a user's roles, **active refresh tokens** for that user ar
 
 ### Database migrations
 
-In **Development**, the API applies EF Core migrations and seeds dev users on startup (or use `dotnet ef database update` before `dotnet run` as above).
+One MariaDB database hosts **Identity** tables and **WMS** tables. Two migration systems apply to **`ConnectionStrings:Default`** (see [`docs/adr/0003-shared-mariadb-wms-nuget.md`](./docs/adr/0003-shared-mariadb-wms-nuget.md)):
 
-Outside Development, migrations do **not** run on startup unless `Database:ApplyMigrationsOnStartup` is `true` (environment variable `Database__ApplyMigrationsOnStartup=true`). Otherwise apply schema at deploy time with `dotnet ef database update`. Dev seeding never runs outside Development.
+| System | Mechanism | History table |
+| ------ | --------- | ------------- |
+| Sign-in / Identity | EF Core `ApplicationDbContext` | `__EFMigrationsHistory` |
+| Warehouse schema | Library **`IDatabaseMigrator`** (embedded SQL in **Warehouse.StockEngine.MariaDb**) | `schema_migrations` |
+
+**Development** always runs Identity migrate, then WMS migrate, then dev user seeding.
+
+Outside Development, **neither** migrator runs on startup unless `Database:ApplyMigrationsOnStartup` is `true` (environment variable `Database__ApplyMigrationsOnStartup=true`). That single flag gates **both** EF and WMS preparation—the same rule as Development, without seeding.
+
+Deploy without startup migrations:
+
+1. Apply **Identity**: `dotnet ef database update --project src/StockEngine.Api`
+2. Apply **WMS**: run the API (or your deploy job) once with `Database__ApplyMigrationsOnStartup=true` so **`IDatabaseMigrator`** runs, or rely on your platform always setting that flag during rollout.
+
+WMS DDL is **not** managed with `dotnet ef migrations` or `dotnet ef database update`; it ships only in the **Warehouse.StockEngine.MariaDb** package. When upgrading warehouse schema, bump **Warehouse.StockEngine.Core** and **Warehouse.StockEngine.MariaDb** to the **same** new version in `StockEngine.Api.csproj`, restore, and run both migrators again.
+
+Dev seeding (provisioned users) never runs outside Development.
 
 ## Tests
 
@@ -96,4 +121,4 @@ dotnet test StockEngine.slnx
 
 The suite includes integration tests that start **MariaDB 11.4 via Testcontainers**. **Docker** must be available locally and in CI (GitHub Actions on `ubuntu-latest` runs the full suite). Unit tests (`TokenHasher`, `RefreshToken`) do not require Docker.
 
-Domain vocabulary: [`GLOSSARY.md`](./GLOSSARY.md). Auth stack: [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md). Admin provisioning: [`docs/adr/0002-admin-provisioning.md`](./docs/adr/0002-admin-provisioning.md).
+Domain vocabulary: [`GLOSSARY-MAP.md`](./GLOSSARY-MAP.md) (auth in [`GLOSSARY.md`](./GLOSSARY.md); warehouse terms in the **Warehouse.StockEngine** glossary). Auth stack: [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md). Admin provisioning: [`docs/adr/0002-admin-provisioning.md`](./docs/adr/0002-admin-provisioning.md). Shared MariaDB + WMS NuGet: [`docs/adr/0003-shared-mariadb-wms-nuget.md`](./docs/adr/0003-shared-mariadb-wms-nuget.md).

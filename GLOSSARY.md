@@ -1,6 +1,6 @@
 # StockEngine API
 
-HTTP boundary for the StockEngine product: authenticated clients call this API to work with warehouse and inventory capabilities over time.
+HTTP boundary for the StockEngine product: authenticated clients call this API to work with warehouse and inventory capabilities over time. Warehouse and inventory **terms** live in the **Warehouse.StockEngine** glossary—see [`GLOSSARY-MAP.md`](./GLOSSARY-MAP.md). This file is **auth and API-host vocabulary only**.
 
 ## Language
 
