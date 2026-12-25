@@ -6,6 +6,23 @@
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - Docker (for local MariaDB)
+- GitHub credentials for **Warehouse.StockEngine** NuGet packages (see below)
+
+### Warehouse.StockEngine NuGet packages
+
+This solution references **Warehouse.StockEngine.Core** and **Warehouse.StockEngine.MariaDb** (same version, currently **0.1.0**) from the [rvduuren GitHub Packages](https://github.com/users/rvduuren/packages) feed. The committed [`nuget.config`](./nuget.config) names that feed; it does **not** store passwords or PATs.
+
+For local `dotnet restore`, add the feed to your user or machine NuGet config with a [personal access token](https://github.com/settings/tokens) that includes **`read:packages`**. If the **StockEngine** package repository is private, also grant **`repo`**.
+
+```bash
+dotnet nuget add source https://nuget.pkg.github.com/rvduuren/index.json \
+  --name rvduuren-github \
+  --username YOUR_GITHUB_USERNAME \
+  --password YOUR_GITHUB_PAT \
+  --store-password-in-clear-text
+```
+
+Always upgrade **Core** and **MariaDb** to the same package version.
 
 ## Run locally
 
