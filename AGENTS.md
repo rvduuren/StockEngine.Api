@@ -2,7 +2,7 @@
 
 ### Repo phase
 
-Current milestone is the **auth API** with **Warehouse.StockEngine** host wiring (shared MariaDB): start with [`README.md`](./README.md), [`GLOSSARY-MAP.md`](./GLOSSARY.md) (auth in [`GLOSSARY.md`](./GLOSSARY.md)), [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md), and [`docs/adr/0003-shared-mariadb-wms-nuget.md`](./docs/adr/0003-shared-mariadb-wms-nuget.md). Warehouse HTTP routes and in-repo Dapper inventory work apply only when those modules exist here; WMS schema and engine types ship via NuGet.
+Current milestone is the **auth API** with **Warehouse.StockEngine** host wiring (shared MariaDB): start with [`README.md`](./README.md), [`GLOSSARY-MAP.md`](./GLOSSARY-MAP.md) (auth in [`GLOSSARY.md`](./GLOSSARY.md)), [`docs/adr/0001-identity-mariadb-rotating-refresh.md`](./docs/adr/0001-identity-mariadb-rotating-refresh.md), and [`docs/adr/0003-shared-mariadb-wms-nuget.md`](./docs/adr/0003-shared-mariadb-wms-nuget.md). Host registration types are named on the glossary map. Warehouse HTTP routes and in-repo Dapper inventory work apply only when those modules exist here; WMS schema and engine types ship via NuGet.
 
 ### Ticket truth
 
