@@ -10,6 +10,8 @@ using StockEngine.Api.Auth;
 using StockEngine.Api.Data;
 using StockEngine.Api.Data.Migrations;
 using StockEngine.Api.Seed;
+using Warehouse.StockEngine.Core.Interfaces;
+using Warehouse.StockEngine.Infrastructure.MariaDb.DependencyInjection;
 
 namespace StockEngine.Api.Extensions;
 
@@ -30,12 +32,13 @@ public static class WebApplicationExtensions
 
         builder.Services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
         {
-            var connectionString = serviceProvider.GetRequiredService<IConfiguration>().GetConnectionString("Default")
-                ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
+            var connectionString = GetDefaultConnectionString(serviceProvider);
             options
                 .UseMySQL(connectionString)
                 .ReplaceService<IHistoryRepository, MariaDbMySqlHistoryRepository>();
         });
+
+        builder.Services.AddMariaDbStockEngine(GetDefaultConnectionString);
 
         builder.Services
             .AddIdentityCore<ApplicationUser>(options =>
@@ -111,9 +114,16 @@ public static class WebApplicationExtensions
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.MigrateAsync();
 
+        var wmsMigrator = scope.ServiceProvider.GetRequiredService<IDatabaseMigrator>();
+        await wmsMigrator.MigrateAsync();
+
         if (isDevelopment)
         {
             await DevDataSeeder.SeedAsync(app.Services);
         }
     }
+
+    private static string GetDefaultConnectionString(IServiceProvider serviceProvider) =>
+        serviceProvider.GetRequiredService<IConfiguration>().GetConnectionString("Default")
+            ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
 }
