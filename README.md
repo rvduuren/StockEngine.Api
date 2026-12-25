@@ -12,15 +12,25 @@
 
 This solution references **Warehouse.StockEngine.Core** and **Warehouse.StockEngine.MariaDb** (same version, currently **0.1.0**) from the [rvduuren GitHub Packages](https://github.com/users/rvduuren/packages) feed. The committed [`nuget.config`](./nuget.config) names that feed; it does **not** store passwords or PATs.
 
-For local `dotnet restore`, add the feed to your user or machine NuGet config with a [personal access token](https://github.com/settings/tokens) that includes **`read:packages`**. If the **StockEngine** package repository is private, also grant **`repo`**.
+For local `dotnet restore`, add the feed to your user or machine NuGet config with a [personal access token](https://github.com/settings/tokens) that includes **`read:packages`**. Use the same source key as the committed config: **`github`**. If the **StockEngine** package repository is private, also grant **`repo`**.
 
 ```bash
 dotnet nuget add source https://nuget.pkg.github.com/rvduuren/index.json \
-  --name rvduuren-github \
+  --name github \
   --username YOUR_GITHUB_USERNAME \
   --password YOUR_GITHUB_PAT \
   --store-password-in-clear-text
 ```
+
+The committed [`nuget.config`](./nuget.config) authenticates **`github`** from the **`NUGET_AUTH_TOKEN`** environment variable. CI authenticates that same feed with the GitHub Actions workflow token and **`packages: read`**. A restore that succeeds only because a laptop already has user-level feed credentials is not CI proof.
+
+To prove restore the way CI does, set **`NUGET_AUTH_TOKEN`** and run:
+
+```bash
+bash scripts/restore-ci.sh
+```
+
+That check uses only the repository NuGet configuration, ignores user-level feed credentials, and does not treat a populated package cache as success.
 
 Always upgrade **Core** and **MariaDb** to the same package version.
 
